@@ -71,7 +71,7 @@ impl gromnie::Script for MovementDemo {
         use gromnie::host::*;
 
         match event {
-            ScriptEvent::Game(GameEvent::Protocol(ProtocolEvent::S2c(s2c_event))) => {
+            ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) => {
                 match s2c_event {
                     S2cEvent::HearSpeech(msg) => match msg.message.trim() {
                         "/walk" => self.start_walk(),

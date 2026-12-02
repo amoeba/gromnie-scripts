@@ -67,7 +67,7 @@ impl gromnie::Script for SpellCasterScript {
     }
 
     fn subscribed_events(&self) -> Vec<u32> {
-        vec![0xFFFFFFFF]
+        vec![gromnie::events::EVENT_ALL]
     }
 
     fn on_event(&mut self, event: ScriptEvent) {
@@ -88,29 +88,27 @@ impl gromnie::Script for SpellCasterScript {
                     gromnie::cancel_timer(timer_id);
                 }
             }
-            ScriptEvent::Game(GameEvent::Protocol(proto)) => {
-                if let ProtocolEvent::GameEvent(ordered) = proto {
-                    match ordered.event {
-                        GameEventMsg::EnchantmentUpdated(msg) => {
-                            if msg.spell_id == SELF_BUFF_SPELL_ID {
-                                gromnie::log(&format!(
-                                    "Buff {} active: duration={:.1}s, power={}",
-                                    msg.spell_id, msg.duration, msg.power_level
-                                ));
-                            }
+            ScriptEvent::Protocol(ProtocolEvent::GameEvent(ordered)) => {
+                match ordered.event {
+                    GameEventMsg::EnchantmentUpdated(msg) => {
+                        if msg.spell_id == SELF_BUFF_SPELL_ID {
+                            gromnie::log(&format!(
+                                "Buff {} active: duration={:.1}s, power={}",
+                                msg.spell_id, msg.duration, msg.power_level
+                            ));
                         }
-                        GameEventMsg::EnchantmentRemoved(msg) => {
-                            if msg.spell_id == SELF_BUFF_SPELL_ID && self.in_world {
-                                // Buff wore off - recast immediately
-                                gromnie::log(&format!(
-                                    "Buff {} removed, recasting immediately.",
-                                    msg.spell_id
-                                ));
-                                self.cast_buff();
-                            }
-                        }
-                        _ => {}
                     }
+                    GameEventMsg::EnchantmentRemoved(msg) => {
+                        if msg.spell_id == SELF_BUFF_SPELL_ID && self.in_world {
+                            // Buff wore off - recast immediately
+                            gromnie::log(&format!(
+                                "Buff {} removed, recasting immediately.",
+                                msg.spell_id
+                            ));
+                            self.cast_buff();
+                        }
+                    }
+                    _ => {}
                 }
             }
             _ => {}

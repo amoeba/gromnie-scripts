@@ -30,39 +30,40 @@ impl gromnie::Script for HelloWorld {
     }
 
     fn subscribed_events(&self) -> Vec<u32> {
-        vec![gromnie::events::EVENT_CREATE_OBJECT]
+        // Listen to all events; we filter in on_event
+        vec![gromnie::events::EVENT_ALL]
     }
 
     fn on_event(&mut self, event: gromnie::ScriptEvent) {
+        use gromnie::host::*;
+
         match event {
-            gromnie_scripting_api::ScriptEvent::Game(game_event) => {
-                // log
-                match game_event {
-                    gromnie_scripting_api::GameEvent::CharacterListReceived(account) => {
-                        gromnie::log(&format!("CharacterListReceived received: {:?}", account));
+            gromnie::ScriptEvent::Protocol(gromnie::ProtocolEvent::S2c(s2c_event)) => {
+                match s2c_event {
+                    S2cEvent::LoginCharacterSet(account) => {
+                        gromnie::log(&format!("LoginCharacterSet received: {:?}", account));
                     }
-                    gromnie_scripting_api::GameEvent::CreateObject(_world_object) => {
-                        // gromnie::log(&format!("Object created: {} (ID: {})", obj.name, obj.id));
-                        // Schedule a 5-second timer
-                        // let timer_id = gromnie::schedule_timer(5, "greeting");
-                        // self.timer_id = Some(timer_id);
-                        // gromnie::log("Scheduled 5-second greeting timer");
+                    S2cEvent::ItemCreateObject(_world_object) => {
+                        // Only greet once per object creation burst
+                        if self.timer_id.is_none() {
+                            // Schedule a 5-second timer
+                            self.timer_id = Some(gromnie::schedule_timer(5, "greeting"));
+                            gromnie::log("Scheduled 5-second greeting timer");
+                        }
                     }
-                    gromnie_scripting_api::GameEvent::ChatMessageReceived(_chat_message) => {
-                        // gromnie::log(&format!("Object created: {} (ID: {})", obj.name, obj.id));
-                    }
-                    gromnie_scripting_api::GameEvent::CharacterError(_error) => {
+                    S2cEvent::CharacterError(_error) => {
                         // Handle character error
                     }
-                    gromnie_scripting_api::GameEvent::Protocol(_protocol_event) => {
-                        // Handle full protocol events
-                    }
+                    _ => {}
                 }
             }
-            gromnie_scripting_api::ScriptEvent::State(_state_event) => {
+            gromnie::ScriptEvent::Protocol(_) => {
+                // Other protocol events (game events, parsed) need no handling here
+            }
+            gromnie::ScriptEvent::State(_state_event) => {
                 // log
             }
-            gromnie_scripting_api::ScriptEvent::System(_system_event) => {
+            gromnie::ScriptEvent::System(_system_event) => {
                 // log
             }
         }

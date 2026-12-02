@@ -49,63 +49,61 @@ impl gromnie::Script for TradeAcceptorScript {
     }
 
     fn subscribed_events(&self) -> Vec<u32> {
-        vec![0xFFFFFFFF]
+        vec![gromnie::events::EVENT_ALL]
     }
 
     fn on_event(&mut self, event: ScriptEvent) {
         use gromnie::host::*;
 
-        if let ScriptEvent::Game(GameEvent::Protocol(proto)) = event {
-            if let ProtocolEvent::GameEvent(ordered) = proto {
-                match ordered.event {
-                    GameEventMsg::TradeRegistered(msg) => {
-                        // Server has registered a new trade session between two players.
-                        // The client caches this internally so accept_trade() can use it.
-                        gromnie::log(&format!(
-                            "Trade registered: initiator=0x{:08X}, partner=0x{:08X}, stamp={}",
-                            msg.initiator_id, msg.partner_id, msg.stamp
-                        ));
-                    }
-                    GameEventMsg::TradeOpened(msg) => {
-                        // Trade window opened on our end.
-                        gromnie::log(&format!(
-                            "Trade window opened (object_id=0x{:08X}). Auto-accepting...",
-                            msg.object_id
-                        ));
-                        self.trade_open = true;
-                        // In a real script you might wait to inspect offered items first.
-                        // Here we accept immediately.
-                        gromnie::accept_trade();
-                    }
-                    GameEventMsg::TradeItemAdded(msg) => {
-                        gromnie::log(&format!("Item 0x{:08X} added to trade window", msg.item_id));
-                    }
-                    GameEventMsg::TradeItemRemoved(msg) => {
-                        gromnie::log(&format!(
-                            "Item 0x{:08X} removed from trade window",
-                            msg.item_id
-                        ));
-                    }
-                    GameEventMsg::TradeAccepted => {
-                        gromnie::log("Trade accepted by a participant.");
-                    }
-                    GameEventMsg::TradeDeclined => {
-                        gromnie::log("Trade declined.");
-                        self.trade_open = false;
-                    }
-                    GameEventMsg::TradeReset => {
-                        gromnie::log("Trade reset.");
-                    }
-                    GameEventMsg::TradeClosed => {
-                        gromnie::log("Trade closed.");
-                        self.trade_open = false;
-                    }
-                    GameEventMsg::TradeFailure(msg) => {
-                        gromnie::log(&format!("Trade failed (reason={})", msg.reason));
-                        self.trade_open = false;
-                    }
-                    _ => {}
+        if let ScriptEvent::Protocol(ProtocolEvent::GameEvent(ordered)) = event {
+            match ordered.event {
+                GameEventMsg::TradeRegistered(msg) => {
+                    // Server has registered a new trade session between two players.
+                    // The client caches this internally so accept_trade() can use it.
+                    gromnie::log(&format!(
+                        "Trade registered: initiator=0x{:08X}, partner=0x{:08X}, stamp={}",
+                        msg.initiator_id, msg.partner_id, msg.stamp
+                    ));
                 }
+                GameEventMsg::TradeOpened(msg) => {
+                    // Trade window opened on our end.
+                    gromnie::log(&format!(
+                        "Trade window opened (object_id=0x{:08X}). Auto-accepting...",
+                        msg.object_id
+                    ));
+                    self.trade_open = true;
+                    // In a real script you might wait to inspect offered items first.
+                    // Here we accept immediately.
+                    gromnie::accept_trade();
+                }
+                GameEventMsg::TradeItemAdded(msg) => {
+                    gromnie::log(&format!("Item 0x{:08X} added to trade window", msg.item_id));
+                }
+                GameEventMsg::TradeItemRemoved(msg) => {
+                    gromnie::log(&format!(
+                        "Item 0x{:08X} removed from trade window",
+                        msg.item_id
+                    ));
+                }
+                GameEventMsg::TradeAccepted => {
+                    gromnie::log("Trade accepted by a participant.");
+                }
+                GameEventMsg::TradeDeclined => {
+                    gromnie::log("Trade declined.");
+                    self.trade_open = false;
+                }
+                GameEventMsg::TradeReset => {
+                    gromnie::log("Trade reset.");
+                }
+                GameEventMsg::TradeClosed => {
+                    gromnie::log("Trade closed.");
+                    self.trade_open = false;
+                }
+                GameEventMsg::TradeFailure(msg) => {
+                    gromnie::log(&format!("Trade failed (reason={})", msg.reason));
+                    self.trade_open = false;
+                }
+                _ => {}
             }
         }
     }

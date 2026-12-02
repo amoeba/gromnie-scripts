@@ -52,7 +52,7 @@ impl gromnie::Script for PositionTracker {
         use gromnie::host::*;
 
         match event {
-            ScriptEvent::Game(GameEvent::Protocol(ProtocolEvent::S2c(s2c_event))) => {
+            ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) => {
                 match s2c_event {
                     // Learn our own character ID when we enter the world
                     S2cEvent::LoginCreatePlayer(msg) => {
