@@ -37,18 +37,22 @@ impl gromnie::Script for KeyboardLogger {
         let line = match event {
             gromnie::ScriptEvent::Protocol(gromnie::ProtocolEvent::S2c(s2c_event)) => {
                 match s2c_event {
-                    S2cEvent::HearSpeech(msg) => {
-                        Some(format!("Chat [type:0x{:02X}] {}: {}", msg.message_type, msg.sender_name, msg.message))
-                    }
-                    S2cEvent::HearRangedSpeech(msg) => {
-                        Some(format!("Chat [type:0x{:02X}] {}: {}", msg.message_type, msg.sender_name, msg.message))
-                    }
-                    S2cEvent::TextboxChat(msg) => {
-                        Some(format!("Chat [type:0x{:02X}]: {}", msg.message_type, msg.message))
-                    }
-                    S2cEvent::TurbineChat(msg) => {
-                        Some(format!("Chat [type:0x{:02X}] {}: {}", msg.chat_type, msg.sender_name, msg.message))
-                    }
+                    S2cEvent::HearSpeech(msg) => Some(format!(
+                        "Chat [type:0x{:02X}] {}: {}",
+                        msg.message_type, msg.sender_name, msg.message
+                    )),
+                    S2cEvent::HearRangedSpeech(msg) => Some(format!(
+                        "Chat [type:0x{:02X}] {}: {}",
+                        msg.message_type, msg.sender_name, msg.message
+                    )),
+                    S2cEvent::TextboxChat(msg) => Some(format!(
+                        "Chat [type:0x{:02X}]: {}",
+                        msg.message_type, msg.message
+                    )),
+                    S2cEvent::TurbineChat(msg) => Some(format!(
+                        "Chat [type:0x{:02X}] {}: {}",
+                        msg.chat_type, msg.sender_name, msg.message
+                    )),
                     _ => None,
                 }
             }

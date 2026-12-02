@@ -51,44 +51,41 @@ impl gromnie::Script for PositionTracker {
     fn on_event(&mut self, event: ScriptEvent) {
         use gromnie::host::*;
 
-        match event {
-            ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) => {
-                match s2c_event {
-                    // Learn our own character ID when we enter the world
-                    S2cEvent::LoginCreatePlayer(msg) => {
-                        self.character_id = Some(msg.character_id);
-                        gromnie::log(&format!(
-                            "[PositionTracker] Tracking character ID: 0x{:08X}",
-                            msg.character_id
-                        ));
-                    }
-
-                    // Periodic position correction - filter to local player only
-                    S2cEvent::MovementPosition(msg) => {
-                        if self.is_player(msg.object_id) {
-                            log_position("PositionUpdate", msg.object_id, &msg.position);
-                        }
-                    }
-
-                    // Position + movement (portal, recall, lifestone) - filter to player
-                    S2cEvent::MovementPositionAndMovement(msg) => {
-                        if self.is_player(msg.object_id) {
-                            log_position("PositionAndMovement", msg.object_id, &msg.position);
-                        }
-                    }
-
-                    // Teleport effect - always for the local player
-                    S2cEvent::EffectsPlayerTeleport(msg) => {
-                        gromnie::log(&format!(
-                            "[PositionTracker] Teleport! (seq {})",
-                            msg.object_teleport_sequence
-                        ));
-                    }
-
-                    _ => {}
+        if let ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) = event {
+            match s2c_event {
+                // Learn our own character ID when we enter the world
+                S2cEvent::LoginCreatePlayer(msg) => {
+                    self.character_id = Some(msg.character_id);
+                    gromnie::log(&format!(
+                        "[PositionTracker] Tracking character ID: 0x{:08X}",
+                        msg.character_id
+                    ));
                 }
+
+                // Periodic position correction - filter to local player only
+                S2cEvent::MovementPosition(msg) => {
+                    if self.is_player(msg.object_id) {
+                        log_position("PositionUpdate", msg.object_id, &msg.position);
+                    }
+                }
+
+                // Position + movement (portal, recall, lifestone) - filter to player
+                S2cEvent::MovementPositionAndMovement(msg) => {
+                    if self.is_player(msg.object_id) {
+                        log_position("PositionAndMovement", msg.object_id, &msg.position);
+                    }
+                }
+
+                // Teleport effect - always for the local player
+                S2cEvent::EffectsPlayerTeleport(msg) => {
+                    gromnie::log(&format!(
+                        "[PositionTracker] Teleport! (seq {})",
+                        msg.object_teleport_sequence
+                    ));
+                }
+
+                _ => {}
             }
-            _ => {}
         }
     }
 
@@ -97,7 +94,7 @@ impl gromnie::Script for PositionTracker {
 
 impl PositionTracker {
     fn is_player(&self, object_id: u32) -> bool {
-        self.character_id.map_or(false, |id| id == object_id)
+        self.character_id == Some(object_id)
     }
 }
 

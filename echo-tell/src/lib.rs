@@ -45,17 +45,17 @@ impl gromnie::Script for EchoTellScript {
     fn on_event(&mut self, event: ScriptEvent) {
         use gromnie::host::*;
 
-        if let ScriptEvent::Protocol(ProtocolEvent::GameEvent(ordered)) = event {
-            if let GameEventMsg::HearDirectSpeech(msg) = ordered.event {
-                // msg.message_type for tells is typically 0x44 (ChatMessageType::Tell)
-                // We reply regardless of type since HearDirectSpeech is always a tell
-                let reply = format!("You said: {}", msg.message);
-                gromnie::log(&format!(
-                    "Replying to tell from {} (0x{:08X}): {}",
-                    msg.sender_name, msg.sender_id, msg.message
-                ));
-                gromnie::send_tell(&msg.sender_name, &reply);
-            }
+        if let ScriptEvent::Protocol(ProtocolEvent::GameEvent(ordered)) = event
+            && let GameEventMsg::HearDirectSpeech(msg) = ordered.event
+        {
+            // msg.message_type for tells is typically 0x44 (ChatMessageType::Tell)
+            // We reply regardless of type since HearDirectSpeech is always a tell
+            let reply = format!("You said: {}", msg.message);
+            gromnie::log(&format!(
+                "Replying to tell from {} (0x{:08X}): {}",
+                msg.sender_name, msg.sender_id, msg.message
+            ));
+            gromnie::send_tell(&msg.sender_name, &reply);
         }
     }
 

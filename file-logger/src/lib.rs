@@ -72,16 +72,19 @@ impl gromnie::Script for FileLoggerScript {
         let (text, message_type) = match event {
             gromnie::ScriptEvent::Protocol(gromnie::ProtocolEvent::S2c(s2c_event)) => {
                 match s2c_event {
-                    S2cEvent::HearSpeech(msg) => {
-                        (format!("{} says, \"{}\"", msg.sender_name, msg.message), msg.message_type)
-                    }
-                    S2cEvent::HearRangedSpeech(msg) => {
-                        (format!("{} says, \"{}\"", msg.sender_name, msg.message), msg.message_type)
-                    }
+                    S2cEvent::HearSpeech(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.message_type,
+                    ),
+                    S2cEvent::HearRangedSpeech(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.message_type,
+                    ),
                     S2cEvent::TextboxChat(msg) => (msg.message, msg.message_type),
-                    S2cEvent::TurbineChat(msg) => {
-                        (format!("{} says, \"{}\"", msg.sender_name, msg.message), msg.chat_type)
-                    }
+                    S2cEvent::TurbineChat(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.chat_type,
+                    ),
                     _ => return,
                 }
             }

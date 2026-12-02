@@ -71,9 +71,7 @@ impl gromnie::Script for AutoLoginScript {
 
             // Check if there are any characters
             if msg.characters.is_empty() {
-                gromnie::log(&format!(
-                    "Auto Login: No characters found on account. Cannot auto-login."
-                ));
+                gromnie::log("Auto Login: No characters found on account. Cannot auto-login.");
                 return;
             }
 

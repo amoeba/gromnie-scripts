@@ -70,33 +70,28 @@ impl gromnie::Script for MovementDemo {
     fn on_event(&mut self, event: ScriptEvent) {
         use gromnie::host::*;
 
-        match event {
-            ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) => {
-                match s2c_event {
-                    S2cEvent::HearSpeech(msg) => match msg.message.trim() {
-                        "/walk" => self.start_walk(),
-                        "/stop" => self.stop_walk(),
-                        _ => {}
-                    },
-                    // Cancel walk on teleport to avoid getting stuck in motion state
-                    S2cEvent::EffectsPlayerTeleport(_) => {
-                        if self.state == State::Walking {
-                            self.stop_walk();
-                        }
-                    }
+        if let ScriptEvent::Protocol(ProtocolEvent::S2c(s2c_event)) = event {
+            match s2c_event {
+                S2cEvent::HearSpeech(msg) => match msg.message.trim() {
+                    "/walk" => self.start_walk(),
+                    "/stop" => self.stop_walk(),
                     _ => {}
+                },
+                // Cancel walk on teleport to avoid getting stuck in motion state
+                S2cEvent::EffectsPlayerTeleport(_) if self.state == State::Walking => {
+                    self.stop_walk();
                 }
+                _ => {}
             }
-            _ => {}
         }
     }
 
     fn on_tick(&mut self, _delta_millis: u64) {
         // Check whether the walk stop timer has fired
-        if let Some(timer_id) = self.walk_timer_id {
-            if gromnie::check_timer(timer_id) {
-                self.stop_walk();
-            }
+        if let Some(timer_id) = self.walk_timer_id
+            && gromnie::check_timer(timer_id)
+        {
+            self.stop_walk();
         }
     }
 }

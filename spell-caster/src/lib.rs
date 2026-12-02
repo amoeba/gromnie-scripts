@@ -21,18 +21,10 @@ const SELF_BUFF_SPELL_ID: u32 = 4; // Strength Self I
 // How often to recast the buff (seconds) - should be shorter than the spell duration
 const RECAST_INTERVAL_SECS: u64 = 60;
 
+#[derive(Default)]
 pub struct SpellCasterScript {
     recast_timer: Option<u64>,
     in_world: bool,
-}
-
-impl Default for SpellCasterScript {
-    fn default() -> Self {
-        Self {
-            recast_timer: None,
-            in_world: false,
-        }
-    }
 }
 
 impl gromnie::Script for SpellCasterScript {
@@ -98,15 +90,15 @@ impl gromnie::Script for SpellCasterScript {
                             ));
                         }
                     }
-                    GameEventMsg::EnchantmentRemoved(msg) => {
-                        if msg.spell_id == SELF_BUFF_SPELL_ID && self.in_world {
-                            // Buff wore off - recast immediately
-                            gromnie::log(&format!(
-                                "Buff {} removed, recasting immediately.",
-                                msg.spell_id
-                            ));
-                            self.cast_buff();
-                        }
+                    GameEventMsg::EnchantmentRemoved(msg)
+                        if msg.spell_id == SELF_BUFF_SPELL_ID && self.in_world =>
+                    {
+                        // Buff wore off - recast immediately
+                        gromnie::log(&format!(
+                            "Buff {} removed, recasting immediately.",
+                            msg.spell_id
+                        ));
+                        self.cast_buff();
                     }
                     _ => {}
                 }
@@ -117,11 +109,11 @@ impl gromnie::Script for SpellCasterScript {
 
     fn on_tick(&mut self, _delta_millis: u64) {
         // Check if the recast timer fired
-        if let Some(timer_id) = self.recast_timer {
-            if gromnie::check_timer(timer_id) {
-                gromnie::log("Recast timer fired, refreshing buff.");
-                self.cast_buff();
-            }
+        if let Some(timer_id) = self.recast_timer
+            && gromnie::check_timer(timer_id)
+        {
+            gromnie::log("Recast timer fired, refreshing buff.");
+            self.cast_buff();
         }
     }
 }

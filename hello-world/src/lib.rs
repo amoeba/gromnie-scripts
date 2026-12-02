@@ -71,12 +71,12 @@ impl gromnie::Script for HelloWorld {
 
     fn on_tick(&mut self, _delta_millis: u64) {
         // Check if our timer has fired
-        if let Some(timer_id) = self.timer_id {
-            if gromnie::check_timer(timer_id) {
-                gromnie::log("Timer fired! Sending greeting...");
-                gromnie::send_chat("Hello from WASM! 👋");
-                self.timer_id = None;
-            }
+        if let Some(timer_id) = self.timer_id
+            && gromnie::check_timer(timer_id)
+        {
+            gromnie::log("Timer fired! Sending greeting...");
+            gromnie::send_chat("Hello from WASM! 👋");
+            self.timer_id = None;
         }
     }
 }
