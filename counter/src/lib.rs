@@ -49,13 +49,13 @@ impl gromnie::Script for Counter {
 
     fn on_tick(&mut self, _delta_millis: u64) {
         // Check if our timer has fired
-        if let Some(timer_id) = self.timer_id {
-            if gromnie::check_timer(timer_id) {
-                self.count += 1;
-                gromnie::log(&format!("Counter: {}", self.count));
-                // Reschedule the timer for the next second
-                self.timer_id = Some(gromnie::schedule_timer(1000, "increment"));
-            }
+        if let Some(timer_id) = self.timer_id
+            && gromnie::check_timer(timer_id)
+        {
+            self.count += 1;
+            gromnie::log(&format!("Counter: {}", self.count));
+            // Reschedule the timer for the next second
+            self.timer_id = Some(gromnie::schedule_timer(1000, "increment"));
         }
     }
 }

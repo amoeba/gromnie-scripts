@@ -37,7 +37,7 @@ fn build() -> Result<()> {
 
         let package_name = get_package_name(&script_dir)?;
         let status = Command::new("cargo")
-            .args(&[
+            .args([
                 "build",
                 "--release",
                 "--target",
@@ -112,7 +112,7 @@ fn clean() -> Result<()> {
     let root = get_workspace_root()?;
 
     let status = Command::new("cargo")
-        .args(&["clean"])
+        .args(["clean"])
         .current_dir(&root)
         .status()
         .context("Failed to run cargo clean")?;
@@ -130,10 +130,10 @@ fn get_package_name(script_dir: &Path) -> Result<String> {
 
     for line in cargo_toml.lines() {
         let line = line.trim();
-        if let Some(rest) = line.strip_prefix("name = \"") {
-            if let Some(name) = rest.strip_suffix('"') {
-                return Ok(name.to_string());
-            }
+        if let Some(rest) = line.strip_prefix("name = \"")
+            && let Some(name) = rest.strip_suffix('"')
+        {
+            return Ok(name.to_string());
         }
     }
 

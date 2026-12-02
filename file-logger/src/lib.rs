@@ -63,37 +63,61 @@ impl gromnie::Script for FileLoggerScript {
 
     fn subscribed_events(&self) -> Vec<u32> {
         // Subscribe to chat messages
-        vec![gromnie::events::EVENT_CHAT_MESSAGE_RECEIVED]
+        vec![gromnie::events::EVENT_PROTOCOL_CHAT_MESSAGE]
     }
 
     fn on_event(&mut self, event: gromnie::ScriptEvent) {
-        match event {
-            gromnie::ScriptEvent::Game(game_event) => match game_event {
-                gromnie::GameEvent::ChatMessageReceived(chat_info) => {
-                    if let Some(ref mut file) = self.log_file {
-                        // Get current timestamp
-                        let timestamp = gromnie::get_event_time_millis();
+        use gromnie::host::*;
 
-                        // Log the chat message
-                        let log_entry = format!(
-                            "[{}] [channel:{}] {}\n",
-                            timestamp, chat_info.channel, chat_info.message
-                        );
-
-                        if let Err(e) = file.write_all(log_entry.as_bytes()) {
-                            // If write fails, log the error
-                            let error_msg = format!("Log write failed: {}", e);
-                            gromnie::log(&error_msg);
-                            gromnie::send_chat(&error_msg);
-                        } else {
-                            // Flush to ensure it's written immediately
-                            let _ = file.flush();
-                        }
-                    }
+        let (text, message_type) = match event {
+            gromnie::ScriptEvent::Protocol(gromnie::ProtocolEvent::S2c(s2c_event)) => {
+                match s2c_event {
+                    S2cEvent::HearSpeech(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.message_type,
+                    ),
+                    S2cEvent::HearRangedSpeech(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.message_type,
+                    ),
+                    S2cEvent::TextboxChat(msg) => (msg.message, msg.message_type),
+                    S2cEvent::TurbineChat(msg) => (
+                        format!("{} says, \"{}\"", msg.sender_name, msg.message),
+                        msg.chat_type,
+                    ),
+                    _ => return,
                 }
-                _ => {}
-            },
-            _ => {}
+            }
+            gromnie::ScriptEvent::Protocol(gromnie::ProtocolEvent::GameEvent(ordered)) => {
+                match ordered.event {
+                    GameEventMsg::HearDirectSpeech(msg) => (
+                        format!("{} tells you, \"{}\"", msg.sender_name, msg.message),
+                        msg.message_type,
+                    ),
+                    GameEventMsg::TransientString(msg) => (msg.message, 0),
+                    GameEventMsg::PopUpString(msg) => (msg.message, 0),
+                    _ => return,
+                }
+            }
+            _ => return,
+        };
+
+        if let Some(ref mut file) = self.log_file {
+            // Get current timestamp
+            let timestamp = gromnie::get_event_time_millis();
+
+            // Log the chat message
+            let log_entry = format!("[{}] [type:0x{:02X}] {}\n", timestamp, message_type, text);
+
+            if let Err(e) = file.write_all(log_entry.as_bytes()) {
+                // If write fails, log the error
+                let error_msg = format!("Log write failed: {}", e);
+                gromnie::log(&error_msg);
+                gromnie::send_chat(&error_msg);
+            } else {
+                // Flush to ensure it's written immediately
+                let _ = file.flush();
+            }
         }
     }
 
